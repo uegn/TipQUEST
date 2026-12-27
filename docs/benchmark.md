@@ -225,6 +225,8 @@ The synthetic adaptive stop passed 6/6 at 30–35 s, yet coverage was low. On Co
 
 **To rebuild the local guide from saved observations** after installing the pinned requirements, run the following from the project root. This route does not open the external dataset or simulator. It reuses the archived image planes and energy replay, checks the study summaries against the local results, and fits the closest plane from the original fixed-scan log. The outputs are [TipQUEST.html](../TipQUEST.html), the [illustrated guide](../TipQUEST.pdf) and the new figures in [results](../results/).
 
+Use Plotly for new or revised plots, including those in notebooks. Static export through Kaleido requires Chrome or Chromium. If needed, install Chrome with the virtual environment’s `plotly_get_chrome` command.
+
 ```powershell
 & .\.venv\Scripts\python.exe build_explorer.py --from-archive
 & .\.venv\Scripts\python.exe build_guide.py
@@ -233,7 +235,7 @@ The synthetic adaptive stop passed 6/6 at 30–35 s, yet coverage was low. On Co
 
 **For new acquisitions** use the full setup below.
 
-Tested on Windows 11, CPU, Python 3.14.6. Plotly’s Kaleido image export requires a local Chrome or Chromium installation; if needed install Chrome with the virtual environment’s `plotly_get_chrome` command. The HTML, PDF, MP4 and plots already in this repository require no rebuild. Commands below are PowerShell from the repository root. The virtual environment, third-party checkout, HDF5 files and scratch logs are not distributed.
+Tested on Windows 11, CPU, Python 3.14.6. The HTML, PDF, MP4 and plots already in this repository require no rebuild. Commands below are PowerShell from the repository root. The virtual environment, third-party checkout, HDF5 files and scratch logs are not distributed.
 
 TipQUEST looks for the HDF5 file and the TipVoxel checkout in `data/` under the project root. Git ignores this directory. To keep both inputs elsewhere, set `AFM_DATA` to that directory before running the commands below.
 
