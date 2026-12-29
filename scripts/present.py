@@ -5,7 +5,11 @@ import subprocess
 import wave
 from pathlib import Path
 
-import run  # Configure source path and BLAS before importing the analysis code.
+# Configure source path and BLAS before importing the analysis code.
+if __package__:
+    from . import run
+else:
+    import run
 import reportlab
 from PIL import Image, ImageDraw, ImageFont
 from reportlab.lib.colors import HexColor
@@ -17,10 +21,11 @@ from reportlab.pdfgen import canvas
 
 from afm.figures import animations, read, supplementary
 from afm.story import render_story
-from afm.setup import RESULTS, ROOT, RUNS
+from afm.setup import FIGURES, ROOT, RUNS
 
 SUB = ROOT / "submission"
 SITE = "https://uegn.github.io/TipQUEST/"
+VIDEO = "https://www.youtube.com/watch?v=dppH1l_6dpo"
 SITE_LABEL = SITE.removeprefix("https://")
 REPO = "https://github.com/uegn/TipQUEST"
 FONTS = Path("C:/Windows/Fonts")
@@ -74,11 +79,11 @@ def pdf():
         label(pad, 95, sub, 11.2, BLUE, True)
         line(747)
         label(pad, 765, "Explore the maps", 10, BLUE, True, url=SITE)
-        label(205, 765, "Watch the 2 min film", 10, BLUE, True, url=SITE+"overview.mp4")
+        label(205, 765, "Watch the 2 min film", 10, BLUE, True, url=VIDEO)
         label(right, 765, "Code, data sources & reproducible tests", 10, BLUE, True, True, REPO)
 
     def panel(name, y):
-        path = RESULTS/f"{name}.png"
+        path = FIGURES/f"{name}.png"
         with Image.open(path) as im:
             h = col*im.height/im.width
         out.drawImage(str(path), pad, height-y-h, width=col, height=h, mask="auto")
@@ -180,7 +185,7 @@ SCENES = [
 
 def slide(i, frame, scene=None):
     key, count, chapter, takeaway, note = scene or SCENES[i]
-    src = RUNS/f"{key}-1-{frame:02}.png" if count > 1 else RESULTS/f"{key}_dark.png"
+    src = RUNS/f"{key}-1-{frame:02}.png" if count > 1 else FIGURES/f"{key}_dark.png"
     screen = Image.new("RGB", (1600, 900), "#0d1117")
     with Image.open(src) as plot:
         size = min(1500/plot.width, 680/plot.height)
@@ -278,7 +283,7 @@ def video():
     if extra < .15*rate:
         raise ValueError("Shorten the narration before rendering the two-minute film")
     cuts, script = [], ["# What can 300 readings resolve?", "",
-        "Two minutes · [Watch the film]("+SITE+"overview.mp4) · Offline synthetic narration (Microsoft Zira).",
+        f"Two minutes · [Watch on YouTube]({VIDEO}) · [MP4]({SITE}overview.mp4) · Offline synthetic narration (Microsoft Zira).",
         "", "Maps and curves come from stored planes or measured scan prefixes. No interpolated animation frames.", ""]
     with wave.open(str(RUNS/"voice.wav"), "wb") as out:
         out.setparams((*fmt, 0, "NONE", "not compressed"))

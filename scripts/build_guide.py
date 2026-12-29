@@ -6,7 +6,10 @@ import numpy as np
 from PIL import Image
 import plotly.graph_objects as go
 
-from build_explorer import OUTPUT, embedded
+if __package__:
+    from .build_explorer import OUTPUT, embedded
+else:
+    from build_explorer import OUTPUT, embedded
 from src.afm.figures import COOL, Panel, export, theme_name
 from src.afm.physics import weights
 from src.afm.setup import Instrument, RUNS

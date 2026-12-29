@@ -12,7 +12,7 @@ from .experiment import load_log, protocol
 from .reconstruct import LEVELS
 from .reference import grid
 from .report import predict, reference
-from .setup import REAL, RESULTS, RUNS, instrument, save_json
+from .setup import FIGURES, METRICS, REAL, RUNS, instrument, save_json
 
 # IBM's five-color palette, also used by the Challenge 3.10 companion project.
 BLUE, VIOLET, PINK, ORANGE, GOLD = "#648fff", "#785ef0", "#dc267f", "#fe6100", "#ffb000"
@@ -26,7 +26,7 @@ SEED = 101
 
 
 def read(name):
-    return json.loads((RESULTS / (name + ".json")).read_text(encoding="utf-8"))
+    return json.loads((METRICS / (name + ".json")).read_text(encoding="utf-8"))
 
 
 class Panel:
@@ -110,6 +110,7 @@ class Panel:
 def export(pairs, scale=1):
     """Batch through one Chrome process. Pass sizes explicitly to Kaleido."""
     pairs = list(pairs)
+    FIGURES.mkdir(parents=True, exist_ok=True)
     figs = [p.fig for p, _ in pairs]
     pio.write_images(fig=figs, file=[str(name) for _, name in pairs],
                      width=[p.w for p, _ in pairs], height=[p.h for p, _ in pairs],
@@ -117,7 +118,7 @@ def export(pairs, scale=1):
 
 
 def theme_name(name, dark, ext="png"):
-    return RESULTS / (name + ("_dark" if dark else "") + "." + ext)
+    return FIGURES / (name + ("_dark" if dark else "") + "." + ext)
 
 
 def region_differences(values):
@@ -153,7 +154,7 @@ def replay(groups):
     result = dict(seeds=seeds, units="meV", z_A=0, source="fixed / primary noisy CoPc",
                   note="Exploratory geometric ROIs, not atom assignments. Center minus corners, then center minus ring.",
                   reference=region_differences(ref).tolist(), steps=steps)
-    save_json(RESULTS/"regions.json", result)
+    save_json(METRICS/"regions.json", result)
     return result, frames, ref
 
 

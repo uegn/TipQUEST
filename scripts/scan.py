@@ -2,7 +2,11 @@
 import argparse
 from dataclasses import asdict
 
-import run  # sets paths and single-threaded BLAS for source checkouts
+# Configure paths and single-threaded BLAS for source checkouts.
+if __package__:
+    from . import run
+else:
+    import run
 import numpy as np
 
 from afm.experiment import protocol, scan

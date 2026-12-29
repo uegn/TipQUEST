@@ -6,6 +6,11 @@ import hashlib
 from importlib.metadata import distribution
 import json
 import os
+from pathlib import Path
+import sys
+
+# Make the viewer and src packages importable when launched by filename.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 # Keep hundreds of small kriging solves inexpensive and reproducible.
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
@@ -14,7 +19,7 @@ import h5py
 import numpy as np
 from plotly.offline import get_plotlyjs
 
-from src.afm.setup import REAL, RESULTS, ROOT, SHA
+from src.afm.setup import METRICS, REAL, ROOT, SHA
 from viewer.lesson import lesson
 from viewer.replay import replay
 
@@ -85,14 +90,14 @@ def dataset():
 
 
 def benchmark():
-    primary = json.loads((RESULTS / "metrics.json").read_text(encoding="utf-8"))
-    rep = json.loads((RESULTS / "replication.json").read_text(encoding="utf-8"))
+    primary = json.loads((METRICS / "metrics.json").read_text(encoding="utf-8"))
+    rep = json.loads((METRICS / "replication.json").read_text(encoding="utf-8"))
     methods = ("raster", "uniform", "fixed", "adaptive")
     groups = {k: primary["groups"]["real/noisy/"+k] for k in methods}
     study = dict(groups=groups, replication=rep["summary"], targets=primary["protocol"]["targets_meV"],
                  flat=primary["controls"]["flat_near_errors"]["real"])
     for name in ("decision", "balance", "robustness", "mismatch", "reuse"):
-        path = RESULTS / (name + ".json")
+        path = METRICS / (name + ".json")
         entry = json.loads(path.read_text(encoding="utf-8"))
         if name not in ("decision", "balance"):
             entry.pop("trials", None)
@@ -112,7 +117,7 @@ def embedded(path):
 
 def build(*, refresh=False, from_archive=False):
     study = benchmark()
-    evidence = json.loads((RESULTS/"evidence.json").read_text(encoding="utf-8"))
+    evidence = json.loads((METRICS/"evidence.json").read_text(encoding="utf-8"))
     if from_archive:
         payload = embedded(ARCHIVE)
         if payload["study"] != study or payload["evidence"] != evidence:

@@ -1,6 +1,6 @@
 # What can 300 readings resolve?
 
-Two minutes · [Watch the film](https://uegn.github.io/TipQUEST/overview.mp4) · Offline synthetic narration (Microsoft Zira).
+Two minutes · [Watch on YouTube](https://www.youtube.com/watch?v=dppH1l_6dpo) · [MP4](https://uegn.github.io/TipQUEST/overview.mp4) · Offline synthetic narration (Microsoft Zira).
 
 Maps and curves come from stored planes or measured scan prefixes. No interpolated animation frames.
 

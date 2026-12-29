@@ -10,8 +10,8 @@ for the stencil. This is a comparison of noise runs on one molecule.
 
 ## What the test measures
 
-The [exploratory result](../results/regions.json) on the original six runs
-motivated the choice of region and design. We then [froze the regional comparison](../decision_protocol.json)
+The [exploratory result](../results/metrics/regions.json) on the original six runs
+motivated the choice of region and design. We then [froze the regional comparison](../configs/decision_protocol.json)
 in commit `1baf620` before testing four methods on paired noise seeds 2001–2012.
 This is a new noise sample, **not** an unseen molecule or an independent
 measurement of chemical energy. The comparator is the project's dense inversion
@@ -25,7 +25,7 @@ contains 284 pixels at radii greater than 1 and at most 3 Å. The dense value is
 cancels. The masks are geometric proxies, not assignments to atoms or bonds.
 A zero estimate does not count as sign agreement.
 
-The separate [whole-map test](../protocol.json) requires all three conditions:
+The separate [whole-map test](../configs/protocol.json) requires all three conditions:
 total RMSE ≤ 50 meV across *z* = 0, 1, 2, 4, 8 Å; plane-demeaned contrast RMSE
 ≤ 12.5 meV across 0, 1, 2 Å; and contrast error below that of a flat prediction.
 Pixels and listed heights carry equal weight. These are engineering thresholds,
@@ -112,15 +112,15 @@ There is no claim of a guaranteed 5 s saving or a unique best stopping time.
 two plans from the first 100 or 200 readings alone, generating general coverage
 sites with the fixed policy. Only after ranking candidates did we compare the
 result to the later commands. All 12 runs × 2 plans × 6 heights × 4 choices
-agreed to 10⁻¹⁰ Å. The [audit](../run_evidence.py) checks the archived
-coordinate hashes and intermediate gaps too. The [replay data](../results/evidence.json)
+agreed to 10⁻¹⁰ Å. The [audit](../scripts/run_evidence.py) checks the archived
+coordinate hashes and intermediate gaps too. The [replay data](../results/metrics/evidence.json)
 retain candidate coordinates and priorities for seed 2001. The displayed
 priorities are relative to the best remaining candidate in each step; they
 cannot be compared as absolute gains between steps.
 
 ### Can a repeat scan reuse an earlier trajectory?
 
-We [specified the repeat-scan control](../reuse_protocol.json) in commit
+We [specified the repeat-scan control](../configs/reuse_protocol.json) in commit
 `91ff27a` after seeing the 10 s result and before running these 36 sessions.
 The geometric stencil and active policy differ in site choice, not just
 whether they use feedback. A closer control reuses an active trajectory
@@ -152,7 +152,7 @@ advantage for fresh feedback nor an equivalence claim. They condition on
 this set of prior trajectories and one processed molecule. The result does
 not justify applying a stored trajectory to a new molecule, registry or tip.
 
-[Inspect the paired outcomes](../results/reuse.json) · [Offline explorer](../TipQUEST.html) → **Local contrast**
+[Inspect the paired outcomes](../results/metrics/reuse.json) · [Offline explorer](../TipQUEST.html) → **Local contrast**
 
 ### Post hoc grid and centering checks
 
@@ -196,7 +196,7 @@ either contrast as an adsorption energy or a bond assignment.
 
 ## Separate post-primary allocation sweep
 
-After seeing that trade-off, we [specified a follow-up](../balance_protocol.json)
+After seeing that trade-off, we [specified a follow-up](../configs/balance_protocol.json)
 in commit `283f371` before collecting 60 more sessions (paired seeds
 2201–2212). At each near plane in each packet we reserved *k* of the final
 positions, hence 18*k* readings overall. The first packet takes the first *k*
@@ -232,7 +232,7 @@ and uncertainty over simulated noise excludes model and specimen uncertainty.
 This is an **exploratory re-score after seeing the results**. Keep the original
 50 meV total limit, the flat-map comparison and the same center–ring sign test.
 Change only the near-contrast limit, and check all conditions together in each
-of the 60 [saved trials](../results/balance.json). No scans are added.
+of the 60 [saved trials](../results/metrics/balance.json). No scans are added.
 
 | Contrast limit | 0 reserved | 18 | 36 | 54 | 72 |
 |---|---:|---:|---:|---:|---:|
@@ -251,16 +251,16 @@ From the repository root, use the [project setup](../README.md) and pinned
 external inputs. The runners verify the dataset hash and simulator checkout.
 
 ```sh
-python run_decision.py --workers 5
-python run_evidence.py  # post hoc, reads the 48 saved logs and original HDF5
-python run_reuse.py --workers 5  # 36 new sessions using the decision schedules as controls
-python run_balance.py --workers 5
+python scripts/run_decision.py --workers 5
+python scripts/run_evidence.py  # post hoc, reads the 48 saved logs and original HDF5
+python scripts/run_reuse.py --workers 5  # 36 new sessions using the decision schedules as controls
+python scripts/run_balance.py --workers 5
 python -m pytest tests/test_decision.py tests/test_explorer.py -q
 ```
 
 The decision and balance runners accept `--stage acquire` to generate the ignored per-session
 logs and `--stage score` to validate and score existing matching logs offline.
-The [regional results](../results/decision.json) and [sweep results](../results/balance.json)
+The [regional results](../results/metrics/decision.json) and [sweep results](../results/metrics/balance.json)
 include trial-level gaps, map errors, coordinate hashes, protocol copies and
 paired summaries. One run of each study uses 14,400 and 18,000 readings,
 respectively. Tests use fixtures and committed summaries, not the external
@@ -269,8 +269,8 @@ dataset.
 To acquire a standalone map **without computing a reference or scores**:
 
 ```sh
-python scan.py --method active --seed 2001 --seconds 15 --heights 0 1 2
-python scan.py --method targeted --seed 2001 --seconds 15 --heights 0 1 2
+python scripts/scan.py --method active --seed 2001 --seconds 15 --heights 0 1 2
+python scripts/scan.py --method targeted --seed 2001 --seconds 15 --heights 0 1 2
 ```
 
 Both regional methods accept 5, 10 or 15 s and export the matching prefix

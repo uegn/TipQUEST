@@ -1,6 +1,6 @@
 # What changes when we reuse the same 300 readings?
 
-**The far part of the frequency curve matters for total energy. A good total does not identify the apex contribution.** These are supplementary checks, not a retuned primary method. The [comparison plan](../robustness.json) and [estimators](../src/afm/robustness.py) were fixed in `c626013` after seeing the primary results and starting acquisition, but before scoring the structured runs.
+**The far part of the frequency curve matters for total energy. A good total does not identify the apex contribution.** These are supplementary checks, not a retuned primary method. The [comparison plan](../configs/robustness.json) and [estimators](../src/afm/robustness.py) were fixed in `c626013` after seeing the primary results and starting acquisition, but before scoring the structured runs.
 
 ## Inspect or reproduce
 
@@ -8,19 +8,19 @@ From the repository root, in the [project environment](../README.md#reproduce):
 
 ```powershell
 $py = ".\.venv\Scripts\python.exe"
-& $py run_robustness.py --show 15   # saved results only; also accepts 30 or 45
+& $py scripts/run_robustness.py --show 15   # saved results only; also accepts 30 or 45
 & $py -m pytest -q tests/test_robustness.py
-& $py run_robustness.py --workers 2 # requires the pinned CoPc file and TipVoxel
-& $py run_robustness.py --replay    # score existing logs again, without acquiring
+& $py scripts/run_robustness.py --workers 2 # requires the pinned CoPc file and TipVoxel
+& $py scripts/run_robustness.py --replay    # score existing logs again, without acquiring
 ```
 
-The [runner](../run_robustness.py) reuses fixed primary logs when available, acquires missing ones and records seven structured trials through the same [meter](../src/afm/measure.py) and unmodified TipVoxel. Use `--acquire-only` to defer scoring. Each surface has six noisy runs and one clean run. Each of the 21 trajectories supplies all five estimators with the **same** 300/600/900 readings at 15/30/45 s. These are nested prefixes, not independent experiments.
+The [runner](../scripts/run_robustness.py) reuses fixed primary logs when available, acquires missing ones and records seven structured trials through the same [meter](../src/afm/measure.py) and unmodified TipVoxel. Use `--acquire-only` to defer scoring. Each surface has six noisy runs and one clean run. Each of the 21 trajectories supplies all five estimators with the **same** 300/600/900 readings at 15/30/45 s. These are nested prefixes, not independent experiments.
 
-The [scores](../results/robustness.json) contain per-seed `trials` and `groups` by surface/noise. Within each checkpoint, `models` gives means and `paired_minus_cubic` subtracts within seed before averaging. ± denotes sample SD over noise seeds, not pixels. Passes use the [original total and near-contrast criteria](../protocol.json), not component errors.
+The [scores](../results/metrics/robustness.json) contain per-seed `trials` and `groups` by surface/noise. Within each checkpoint, `models` gives means and `paired_minus_cubic` subtracts within seed before averaging. ± denotes sample SD over noise seeds, not pixels. Passes use the [original total and near-contrast criteria](../configs/protocol.json), not component errors.
 
 ## Interpolation on processed CoPc/Au(111)
 
-Mean RMSE at 15 s, six noisy runs. Energy uses the dense inversion as reference. Frequency errors pool nine [withheld sites](../robustness.json) at 0.1 Å height steps. Every site is at least 0.636 Å laterally from every commanded point, including later packets. They come from the same processed volume, **not** independent experimental spectra.
+Mean RMSE at 15 s, six noisy runs. Energy uses the dense inversion as reference. Frequency errors pool nine [withheld sites](../configs/robustness.json) at 0.1 Å height steps. Every site is at least 0.636 Å laterally from every commanded point, including later packets. They come from the same processed volume, **not** independent experimental spectra.
 
 | Reconstruction | Total (meV) | Near contrast (meV) | Δf, 0–3 Å (Hz) | Δf, 4.5–30 Å (Hz) |
 |:--|--:|--:|--:|--:|
@@ -59,12 +59,12 @@ tip or substrate, the residual does not uniquely determine F₃.
 ### A controlled change of component definition
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../results/stress_dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="../results/stress.png">
-  <img src="../results/stress.png" alt="Apex error for three background models on uniform and structured synthetic data. The ranking changes when the broad term counts as apex.">
+  <source media="(prefers-color-scheme: dark)" srcset="../results/figures/stress_dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../results/figures/stress.png">
+  <img src="../results/figures/stress.png" alt="Apex error for three background models on uniform and structured synthetic data. The ranking changes when the broad term counts as apex.">
 </picture>
 
-The [uniform synthetic](../src/afm/reference.py) has a constant lateral background. The [structured synthetic](../run_robustness.py) adds a tilted background and a broad, off-center attractive term to asymmetric local features. Both use a finite-amplitude forward calculation independent of the inversion. The broad term (−100 meV peak, 2.85 Å decay) represents possible metal–molecule coupling, motivated by the distinct force contributions in [AVS SS-MoA-14](https://www.avsconferences.org/AVS2026/Sessions/Schedule/89742), not a fit to gold.
+The [uniform synthetic](../src/afm/reference.py) has a constant lateral background. The [structured synthetic](../scripts/run_robustness.py) adds a tilted background and a broad, off-center attractive term to asymmetric local features. Both use a finite-amplitude forward calculation independent of the inversion. The broad term (−100 meV peak, 2.85 Å decay) represents possible metal–molecule coupling, motivated by the distinct force contributions in [AVS SS-MoA-14](https://www.avsconferences.org/AVS2026/Sessions/Schedule/89742), not a fit to gold.
 
 Mean **apex / bulk** RMSE in meV, six noisy runs at 15 s:
 

@@ -14,7 +14,7 @@ from .experiment import jobs, load_log, protocol
 from .physics import weights
 from .reconstruct import reconstruct, split
 from .reference import forward_factor, grid, terms, truth
-from .setup import REAL, RESULTS, RUNS, SYNTH, instrument, save_json
+from .setup import METRICS, REAL, RUNS, SYNTH, instrument, save_json
 
 METHODS = ("raster", "uniform", "fixed", "adaptive")
 
@@ -160,7 +160,7 @@ def analyse(dev=False):
         end = item["curve"][-1]
         print(name, "hits", item["hits"], "time", item["median_hit_seconds"],
               "at cap", round(end["total"], 2), round(end["near_contrast"], 2), flush=True)
-    dest = RUNS if dev else RESULTS
+    dest = RUNS if dev else METRICS
     # Keep all per-seed scores, compactly, so every average is auditable.
     (dest / "trials.json").write_text(json.dumps(trials, allow_nan=False, separators=(",", ":")))
     save_json(dest / "metrics.json", dict(protocol=p, controls=controls(p), groups=aggregate))

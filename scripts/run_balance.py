@@ -1,19 +1,23 @@
-"""Post-primary matched-budget dose study: python run_balance.py --workers 5."""
+"""Post-primary matched-budget dose study: python scripts/run_balance.py --workers 5."""
 import argparse
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import asdict
 import json
 
-import run_decision  # paths and single-threaded BLAS before numerical imports
+# Configure paths and single-threaded BLAS before numerical imports.
+if __package__:
+    from . import run_decision
+else:
+    import run_decision
 
 from afm.decision import acquire
 from afm.experiment import protocol
 from afm.measure import session
-from afm.setup import REAL, ROOT, RUNS, instrument, save_json, verify
+from afm.setup import CONFIGS, REAL, RUNS, instrument, save_json, verify
 
 
 def spec():
-    return json.loads((ROOT / "balance_protocol.json").read_text(encoding="utf-8"))
+    return json.loads((CONFIGS / "balance_protocol.json").read_text(encoding="utf-8"))
 
 
 def run_trial(slots, seed):
@@ -32,7 +36,7 @@ def main():
     args = parser.parse_args()
     verify()
     p, s = protocol(), spec()
-    prior = json.loads((ROOT / "replication.json").read_text(encoding="utf-8"))
+    prior = json.loads((CONFIGS / "replication.json").read_text(encoding="utf-8"))
     used = p["development_seeds"] + p["held_out_seeds"] + prior["seeds"] + run_decision.spec()["seeds"]
     if len(set(s["seeds"])) != len(s["seeds"]) or set(used).intersection(s["seeds"]):
         raise ValueError("Noise seeds must be new and unique")

@@ -13,7 +13,7 @@ from .measure import Reading
 from .policy import COUNTS
 from .reconstruct import LEVELS, reconstruct
 from .reference import dense, grid
-from .setup import REAL, RESULTS, RUNS, instrument, save_json
+from .setup import METRICS, REAL, RUNS, instrument, save_json
 
 
 def regional(total, w):
@@ -116,7 +116,7 @@ def analyse(s):
                   paired_definition="Per-seed absolute error minus fixed at 15 s, in meV.",
                   unique_xyz_schedules=schedules, intermediate=intermediate,
                   uncorrected_replay=replay, trials=trials)
-    save_json(RESULTS / "decision.json", result)
+    save_json(METRICS / "decision.json", result)
     print("Reference meV", reference)
     for method, row in summaries.items():
         print(method, row["ring"], "corners", row["corners"]["mean"], "pooled",

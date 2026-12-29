@@ -5,7 +5,11 @@ from dataclasses import asdict
 from hashlib import sha256
 import json
 
-import run  # Set source path and BLAS limits before importing NumPy.
+# Set source path and BLAS limits before importing NumPy.
+if __package__:
+    from . import run
+else:
+    import run
 import numpy as np
 
 from afm.decision import acquire, region_weights
@@ -15,7 +19,7 @@ from afm.experiment import protocol
 from afm.measure import session
 from afm.reconstruct import reconstruct
 from afm.reference import dense, grid
-from afm.setup import REAL, RESULTS, ROOT, RUNS, instrument, save_json, verify
+from afm.setup import CONFIGS, METRICS, REAL, RUNS, instrument, save_json, verify
 
 
 def load(path):
@@ -33,7 +37,7 @@ def digest(plan):
 def collect(job):
     """A fresh noise stream for each pair; no donor signals passed to a worker."""
     seed, method, donor = job
-    p, spec = protocol(), load(ROOT/"reuse_protocol.json")
+    p, spec = protocol(), load(CONFIGS/"reuse_protocol.json")
     with session(REAL, p, p["scenarios"][spec["scenario"]], seed) as meter:
         if method == "reused":
             for x, y, z, dwell in donor:
@@ -48,8 +52,8 @@ def collect(job):
 
 def main(workers):
     verify()
-    p, spec = protocol(), load(ROOT/"reuse_protocol.json")
-    previous = load(RESULTS/"decision.json")
+    p, spec = protocol(), load(CONFIGS/"reuse_protocol.json")
+    previous = load(METRICS/"decision.json")
     donors = {t["seed"]: t["xyz_sha256"] for t in previous["trials"] if t["method"]=="active"}
     if spec["donors"] != sorted(donors) or set(spec["seeds"]) & donors.keys():
         raise ValueError("Donor ordering or seed overlap")
@@ -112,7 +116,7 @@ def main(workers):
             identical_schedules=sum(r["different_commands"]==0 for r in live),
             paired_abs_error=sample_stats(changes))
         print(t, summary[t])
-    save_json(RESULTS/"reuse.json",dict(protocol=spec, reference_meV=ref, summary=summary, trials=trials))
+    save_json(METRICS/"reuse.json",dict(protocol=spec, reference_meV=ref, summary=summary, trials=trials))
 
 
 if __name__ == "__main__":

@@ -10,7 +10,7 @@ from afm.decision import region_weights
 from afm.experiment import protocol
 from afm.reconstruct import equilibrium, plane_gp
 from afm.reference import grid
-from afm.setup import Instrument, RESULTS, ROOT, SHA
+from afm.setup import FIGURES, METRICS, ROOT, SHA, Instrument
 
 
 @pytest.fixture(scope="module")
@@ -40,7 +40,7 @@ def test_embedded_planes_match_profiles_and_field_statistics(data):
 
 
 def test_step_lesson_matches_instrument_diagnostics(data):
-    diagnostic = json.loads((RESULTS / "instrument.json").read_text(encoding="utf-8"))
+    diagnostic = json.loads((METRICS / "instrument.json").read_text(encoding="utf-8"))
     lesson = data["lesson"]
     assert lesson["steps"] == diagnostic["steps"]
     assert lesson["dt_ms"] == 1000 * diagnostic["step_dt_s"]
@@ -82,10 +82,10 @@ def test_two_pixel_example_and_figures(data):
         w = weights(np.arange(end+1)/100, [0], Instrument(2080, 28520, .4))
         assert round(1000 * (w @ delta[:end+1])[0], 2) == expected
     for key, frames in (("sparse", 3), ("tipvoxel", 25), ("height", 1), ("integral", 1)):
-        with Image.open(RESULTS / (key+".png")) as image:
+        with Image.open(FIGURES / (key+".png")) as image:
             image.verify()
         if frames > 1:
-            with Image.open(RESULTS / (key+".gif")) as image:
+            with Image.open(FIGURES / (key+".gif")) as image:
                 assert image.n_frames == frames
                 image.seek(frames-1)
                 image.load()
@@ -143,13 +143,13 @@ def test_replay_sites_and_signals_match_archived_measurements(data):
 
 
 def test_explorer_uses_current_results(data):
-    assert data["evidence"] == json.loads((RESULTS/"evidence.json").read_text(encoding="utf-8"))
+    assert data["evidence"] == json.loads((METRICS/"evidence.json").read_text(encoding="utf-8"))
     for key in ("decision", "balance", "robustness", "mismatch", "reuse"):
-        result = json.loads((RESULTS / f"{key}.json").read_text(encoding="utf-8"))
+        result = json.loads((METRICS / f"{key}.json").read_text(encoding="utf-8"))
         if key not in ("decision", "balance"):
             result.pop("trials")
         assert result == data["study"][key]
-    metrics = json.loads((RESULTS / "metrics.json").read_text(encoding="utf-8"))
+    metrics = json.loads((METRICS / "metrics.json").read_text(encoding="utf-8"))
     for method, group in data["study"]["groups"].items():
         assert group == metrics["groups"]["real/noisy/"+method]
 

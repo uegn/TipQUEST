@@ -3,7 +3,7 @@ import re
 
 from PIL import Image, ImageSequence
 
-from afm.setup import RESULTS, ROOT
+from afm.setup import FIGURES, ROOT
 
 
 def test_documentation_uses_themed_figures():
@@ -23,7 +23,7 @@ def test_documentation_uses_themed_figures():
 
 
 def test_figure_pairs_have_matching_geometry_and_playback():
-    for path in RESULTS.iterdir():
+    for path in FIGURES.iterdir():
         if path.suffix not in {".gif", ".png"} or path.stem.endswith("_dark"):
             continue
         with Image.open(path) as light, Image.open(path.with_stem(path.stem + "_dark")) as dark:

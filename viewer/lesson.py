@@ -6,13 +6,13 @@ import numpy as np
 from src.afm.experiment import protocol
 from src.afm.reconstruct import equilibrium, plane_gp
 from src.afm.reference import grid
-from src.afm.setup import COMMIT, RESULTS, SHA, Instrument
+from src.afm.setup import COMMIT, METRICS, SHA, Instrument
 from viewer.replay import read_observations
 
 
 def lesson(attrs):
     """Pair a noise-free diagnostic with a separate, noisy fixed scan."""
-    step = json.loads((RESULTS / "instrument.json").read_text(encoding="utf-8"))
+    step = json.loads((METRICS / "instrument.json").read_text(encoding="utf-8"))
     if step["sha256"] != SHA or step["commit"] != COMMIT:
         raise ValueError("Step tests and scan must use the same data release and simulator")
     p = protocol()

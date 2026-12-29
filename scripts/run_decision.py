@@ -1,4 +1,4 @@
-"""Reproduce the regional comparison: python run_decision.py --workers 5."""
+"""Reproduce the regional comparison: python scripts/run_decision.py --workers 5."""
 import argparse
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import asdict
@@ -8,18 +8,18 @@ from pathlib import Path
 import sys
 from time import perf_counter
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 os.environ.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
 
 from afm.decision import acquire
 from afm.experiment import protocol
 from afm.measure import session
-from afm.setup import REAL, RUNS, instrument, save_json, verify
+from afm.setup import CONFIGS, REAL, RUNS, instrument, save_json, verify
 
 
 def spec():
-    return json.loads((ROOT / "decision_protocol.json").read_text(encoding="utf-8"))
+    return json.loads((CONFIGS / "decision_protocol.json").read_text(encoding="utf-8"))
 
 
 def run_trial(method, seed):
@@ -40,7 +40,7 @@ def main():
     args = parser.parse_args()
     verify()
     p, s = protocol(), spec()
-    prior = json.loads((ROOT / "replication.json").read_text(encoding="utf-8"))
+    prior = json.loads((CONFIGS / "replication.json").read_text(encoding="utf-8"))
     used = p["development_seeds"] + p["held_out_seeds"] + prior["seeds"]
     if len(set(s["seeds"])) != len(s["seeds"]) or set(used).intersection(s["seeds"]):
         raise ValueError("Noise seeds must be new and unique")

@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 os.environ.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
 
 import h5py
@@ -20,12 +20,12 @@ from afm.measure import Reading, session
 from afm.reconstruct import reconstruct
 from afm.reference import dense, forward_factor, grid, truth
 from afm.robustness import replay
-from afm.setup import COMMIT, REAL, RESULTS, ROOT, RUNS, SHA, SYNTH, instrument, save_json, verify
+from afm.setup import COMMIT, CONFIGS, METRICS, REAL, RUNS, SHA, SYNTH, instrument, save_json, verify
 
 WORK = RUNS / "robustness"
 STRUCTURED = WORK / "structured.h5"
-SPEC = json.loads((ROOT / "robustness.json").read_text(encoding="utf-8"))
-REPORT = RESULTS / "robustness.json"
+SPEC = json.loads((CONFIGS / "robustness.json").read_text(encoding="utf-8"))
+REPORT = METRICS / "robustness.json"
 SITE_Z = np.arange(301)/10
 
 

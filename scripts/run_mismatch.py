@@ -2,7 +2,11 @@
 import argparse
 from concurrent.futures import ProcessPoolExecutor
 
-import run  # source path and BLAS limits before importing NumPy
+# Configure the source path and BLAS limits before importing NumPy.
+if __package__:
+    from . import run
+else:
+    import run
 import numpy as np
 
 from afm.experiment import protocol, scan
@@ -10,7 +14,7 @@ from afm.measure import session
 from afm.evaluate import score
 from afm.reference import grid
 from afm.report import predict, reference
-from afm.setup import REAL, RESULTS, instrument, save_json, verify
+from afm.setup import METRICS, REAL, instrument, save_json, verify
 
 # One change at a time; illustrative stress levels, not measured hardware uncertainties.
 CONDITIONS = {"nominal": {}, "slower_z": {"z_settling_tau_s": .030},
@@ -45,7 +49,7 @@ def main(workers):
         means = {k: np.mean([item[k] for item in group], axis=0).tolist()
                  for k in ("total", "near_contrast", "coverage", "width")}
         summary[name] = dict(passes=sum(item["hit"] for item in group), **means)
-    save_json(RESULTS/"mismatch.json", dict(conditions=CONDITIONS, seeds=SEEDS, summary=summary,
+    save_json(METRICS/"mismatch.json", dict(conditions=CONDITIONS, seeds=SEEDS, summary=summary,
                                           seconds=15, readings=300, method="fixed", trials=rows))
     print(summary)
 

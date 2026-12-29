@@ -11,7 +11,7 @@ from .evaluate import score
 from .experiment import protocol
 from .reconstruct import reconstruct
 from .reference import dense, grid
-from .setup import REAL, RESULTS, RUNS, instrument, save_json
+from .setup import METRICS, REAL, RUNS, instrument, save_json
 
 
 def read_log(slots, seed, p, s):
@@ -79,7 +79,7 @@ def analyse(s):
     result = dict(protocol=s, reference_meV=reference, summary=summary, paired=paired,
                   paired_definition="Arm minus zero slots, matched by seed. Errors in meV.",
                   trials=trials)
-    save_json(RESULTS / "balance.json", result)
+    save_json(METRICS / "balance.json", result)
     for slots, row in summary.items():
         print(slots, "slots:", row["ring"]["sign_correct"], "sign,", row["passed"],
               "map,", row["joint"], "joint of", row["n"], "near RMSE", row["near_contrast"])

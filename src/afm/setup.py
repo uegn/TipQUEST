@@ -16,7 +16,10 @@ TIP = DATA / "TipVoxel"
 SHA = "441277179fea0e882d7c50afa135e35f4babb768d755e1be87d7068359a32398"
 COMMIT = "7e7827567af4ac62e67e88ad788c1be5f5c39daa"
 RUNS = ROOT / "runs"
+CONFIGS = ROOT / "configs"
 RESULTS = ROOT / "results"
+METRICS = RESULTS / "metrics"
+FIGURES = RESULTS / "figures"
 SYNTH = RUNS / "analytic.h5"
 
 
@@ -46,7 +49,8 @@ def verify():
         raise ValueError("Wrong TipVoxel commit")
     subprocess.run(git + ["diff", "--quiet", "HEAD", "--"], check=True)
     RUNS.mkdir(exist_ok=True)
-    RESULTS.mkdir(exist_ok=True)
+    METRICS.mkdir(parents=True, exist_ok=True)
+    FIGURES.mkdir(parents=True, exist_ok=True)
 
 
 def simulator():

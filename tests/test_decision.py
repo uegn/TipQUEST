@@ -16,7 +16,7 @@ from afm.experiment import protocol
 from afm.measure import Reading
 from afm.policy import COUNTS, Policy
 from afm.reconstruct import LEVELS, SIGMA, kernel
-from afm.setup import Instrument, ROOT
+from afm.setup import CONFIGS, METRICS, ROOT, Instrument
 
 
 PROBE = Instrument(2080, 28520, 0.4)
@@ -132,19 +132,20 @@ def test_first_packet_dose_keeps_fixed_prefix_per_plane(slots):
 @pytest.mark.parametrize("method,seconds", [("targeted", 10), ("active", 15)])
 def test_standalone_scan_exports_regional_prefix_without_scores(monkeypatch, tmp_path,
                                                                method, seconds):
-    monkeypatch.syspath_prepend(str(ROOT))
+    scanner = ROOT / "scripts" / "scan.py"
+    monkeypatch.syspath_prepend(str(scanner.parent))
     monkeypatch.setattr(setup, "verify", lambda: None)
     monkeypatch.setattr(setup, "RUNS", tmp_path)
     monkeypatch.setattr(setup, "instrument", lambda path: PROBE)
     monkeypatch.setattr(measure, "session", lambda *args: nullcontext(FixtureMeter()))
     monkeypatch.setattr(reference, "dense", lambda *a: pytest.fail("evaluation data accessed"))
-    argv = ["scan.py", "--method", method, "--heights", "0", "1", "--seconds"]
+    argv = [str(scanner), "--method", method, "--heights", "0", "1", "--seconds"]
     monkeypatch.setattr(sys, "argv", [*argv, "20"])
     with pytest.raises(SystemExit) as stop:
-        runpy.run_path(str(ROOT / "scan.py"), run_name="__main__")
+        runpy.run_path(str(scanner), run_name="__main__")
     assert stop.value.code == 2 and not list(tmp_path.iterdir())
     monkeypatch.setattr(sys, "argv", [*argv, str(seconds)])
-    runpy.run_path(str(ROOT / "scan.py"), run_name="__main__")
+    runpy.run_path(str(scanner), run_name="__main__")
     name = f"scan-{method}-noisy-101-{seconds}s"
     log = json.loads((tmp_path / (name+".json")).read_text())
     assert len(log["readings"]) == seconds*20
@@ -173,10 +174,11 @@ def test_joint_outcome_requires_same_seed_and_strict_sign():
     assert gap_stats([-1.]*12, 1.)["exact_95"] == pytest.approx([0., 1.-0.025**(1/12)])
 
 
-def test_published_summaries_recompute_from_disjoint_paired_trials():
-    def load(name):
-        return json.loads((ROOT / name).read_text(encoding="utf-8"))
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
 
+
+def test_published_summaries_recompute_from_disjoint_paired_trials():
     def compare(actual, saved):
         # Allow last-bit differences in t quantiles and reductions across platforms.
         assert actual.keys() == saved.keys()
@@ -186,10 +188,10 @@ def test_published_summaries_recompute_from_disjoint_paired_trials():
             else:
                 assert value == pytest.approx(saved[key], rel=1e-10, abs=1e-12)
 
-    primary = load("results/decision.json")
-    sweep = load("results/balance.json")
-    assert primary["protocol"] == load("decision_protocol.json")
-    assert sweep["protocol"] == load("balance_protocol.json")
+    primary = read_json(METRICS / "decision.json")
+    sweep = read_json(METRICS / "balance.json")
+    assert primary["protocol"] == read_json(CONFIGS / "decision_protocol.json")
+    assert sweep["protocol"] == read_json(CONFIGS / "balance_protocol.json")
     assert not set(primary["protocol"]["seeds"]).intersection(sweep["protocol"]["seeds"])
     compare(primary["reference_meV"], sweep["reference_meV"])
     for method in primary["protocol"]["methods"]:
@@ -204,12 +206,9 @@ def test_published_summaries_recompute_from_disjoint_paired_trials():
 
 
 def test_paired_repeat_scans_use_unselected_archived_schedules():
-    def read(path):
-        return json.loads((ROOT/path).read_text(encoding="utf-8"))
-
-    study, source = read("results/reuse.json"), read("results/decision.json")
+    study, source = read_json(METRICS / "reuse.json"), read_json(METRICS / "decision.json")
     spec = study["protocol"]
-    assert spec == read("reuse_protocol.json")
+    assert spec == read_json(CONFIGS / "reuse_protocol.json")
     assert spec["donors"] == source["protocol"]["seeds"]
     assert not set(spec["seeds"]) & set(spec["donors"])
     assert study["reference_meV"] == pytest.approx(source["reference_meV"]["ring"])

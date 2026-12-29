@@ -2,7 +2,11 @@
 from hashlib import sha256
 import json
 
-import run  # Source path and BLAS settings before NumPy.
+# Source path and BLAS settings before NumPy.
+if __package__:
+    from . import run
+else:
+    import run
 import h5py
 import numpy as np
 from scipy.interpolate import CubicSpline
@@ -14,7 +18,7 @@ from afm.physics import weights
 from afm.policy import COUNTS, Policy
 from afm.reconstruct import DECAY, LEVELS, SIGMA, equilibrium, plane_gp, reconstruct, transform
 from afm.reference import grid
-from afm.setup import REAL, RESULTS, instrument, save_json, verify
+from afm.setup import METRICS, REAL, instrument, save_json, verify
 
 
 SITES = {"Center": (10, 10), "Annulus": (12, 10), "Corner": (2, 2)}
@@ -173,7 +177,7 @@ def main():
     probe = instrument(REAL)
     p = protocol()
     xy = grid(p)
-    d = json.loads((RESULTS/"decision.json").read_text(encoding="utf-8"))
+    d = json.loads((METRICS/"decision.json").read_text(encoding="utf-8"))
     logs = list(logged_trials(d,p))
     plans = []
     for t,log in logs:
@@ -185,7 +189,7 @@ def main():
         spectra = spectroscopy(f,probe,logs,xy)
         audit = grid_check(f,probe,logs,xy)
     np.testing.assert_allclose(audit["score"]["reference"][0],d["reference_meV"]["ring"])
-    save_json(RESULTS/"evidence.json",dict(spectra=spectra, audit=audit, seed=2001, plans=plans))
+    save_json(METRICS/"evidence.json",dict(spectra=spectra, audit=audit, seed=2001, plans=plans))
     print("Verified 576 feedback selections. Dense gaps, scoring and stored grids (meV):",
           audit["score"]["reference"][0],audit["file"]["reference"][0])
 

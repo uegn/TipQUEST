@@ -11,7 +11,7 @@ from afm.policy import CANDIDATES
 from afm.reconstruct import LEVELS, reconstruct
 from afm.reference import grid
 from afm.robustness import blend_curves, far_shape, replay, split_model
-from afm.setup import COMMIT, RESULTS, ROOT, SHA, Instrument
+from afm.setup import COMMIT, CONFIGS, METRICS, SHA, Instrument
 
 
 def test_blend_recovers_power_law_and_constrains_repulsive_tail():
@@ -69,7 +69,7 @@ def test_replay_has_primary_control_and_identical_near_splines():
 
 
 def test_withheld_sites_are_scoring_pixels_outside_the_entire_design():
-    spec = json.loads((ROOT / "robustness.json").read_text(encoding="utf-8"))
+    spec = json.loads((CONFIGS / "robustness.json").read_text(encoding="utf-8"))
     sites = np.asarray(spec["validation_sites_A"])
     assert len(np.unique(sites, axis=0)) == 9
     assert cdist(sites, CANDIDATES).min() >= 0.60
@@ -77,11 +77,11 @@ def test_withheld_sites_are_scoring_pixels_outside_the_entire_design():
 
 
 def test_saved_replays_match_primary_scores_and_pair_before_averaging():
-    report = json.loads((RESULTS / "robustness.json").read_text(encoding="utf-8"))
-    spec = json.loads((ROOT / "robustness.json").read_text(encoding="utf-8"))
+    report = json.loads((METRICS / "robustness.json").read_text(encoding="utf-8"))
+    spec = json.loads((CONFIGS / "robustness.json").read_text(encoding="utf-8"))
     assert report["spec"] == spec
     assert (report["tipvoxel"], report["data_sha256"]) == (COMMIT, SHA)
-    primary = json.loads((RESULTS / "trials.json").read_text(encoding="utf-8"))
+    primary = json.loads((METRICS / "trials.json").read_text(encoding="utf-8"))
     fixed = {(r["dataset"], r["scenario"], r["seed"], pt["seconds"]): pt
              for r in primary if r["method"] == "fixed" for pt in r["curve"]}
     keys = {f"{s}/{c}" for s in spec["surfaces"] for c in spec["scenarios"]}

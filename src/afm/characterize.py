@@ -6,7 +6,7 @@ import h5py
 import numpy as np
 import scipy
 
-from .setup import COMMIT, REAL, RESULTS, SHA, save_json, simulator, verify
+from .setup import COMMIT, METRICS, REAL, SHA, save_json, simulator, verify
 
 
 def main():
@@ -43,7 +43,7 @@ def main():
                     key = f"cache={bool(handles)} dt={dwell} dz={dz}"
                     times[key] = (perf_counter() - timer) * 1000 / 6
                     print(key, times[key], flush=True)
-    save_json(RESULTS / "instrument.json", dict(**meta, step_dt_s=0.01, steps=steps,
+    save_json(METRICS / "instrument.json", dict(**meta, step_dt_s=0.01, steps=steps,
               timing_ms_per_call=times, calls_per_timing=6, timing_total_s=s.elapsed_time_s))
 
 

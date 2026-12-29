@@ -10,7 +10,7 @@ from .experiment import protocol, scan
 from .measure import session
 from .reference import grid
 from .report import predict, reference
-from .setup import ROOT, REAL, RESULTS, instrument, save_json
+from .setup import CONFIGS, METRICS, REAL, instrument, save_json
 
 
 def repeat(args):
@@ -26,7 +26,7 @@ def repeat(args):
 
 
 def replicate(workers):
-    spec = json.loads((ROOT / "replication.json").read_text())
+    spec = json.loads((CONFIGS / "replication.json").read_text())
     seeds = spec["seeds"]
     p = protocol()
     assert not set(seeds).intersection(p["development_seeds"] + p["held_out_seeds"])
@@ -49,5 +49,5 @@ def replicate(workers):
         summary[method] = item
     delta = contrasts["adaptive"] - contrasts["fixed"]
     summary["paired_difference_meV"] = dict(mean=float(delta.mean()), sd=float(delta.std(ddof=1)))
-    save_json(RESULTS / "replication.json", dict(spec=spec, summary=summary, trials=data))
+    save_json(METRICS / "replication.json", dict(spec=spec, summary=summary, trials=data))
     print(summary)

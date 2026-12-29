@@ -10,7 +10,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 
-from src.afm.setup import RESULTS, ROOT
+from src.afm.setup import FIGURES, ROOT
 
 INK, BLUE, GRAY, LINE = map(HexColor, ("#132238", "#244cb4", "#445569", "#cdd8e7"))
 WIDTH, HEIGHT = A4
@@ -76,7 +76,7 @@ def print_guide():
 
     def figure(name):
         nonlocal y
-        path = RESULTS/(name+".png")
+        path = FIGURES/(name+".png")
         with Image.open(path) as img:
             height = SPAN*img.height/img.width
         doc.drawImage(str(path), PAD, HEIGHT-y+9-height, width=SPAN, height=height)

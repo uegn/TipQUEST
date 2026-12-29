@@ -19,7 +19,7 @@ One form per team per challenge. Include all designs in the same entry. No pull 
 | Field | Link |
 |---|---|
 | Code repository, including README | [github.com/uegn/TipQUEST](https://github.com/uegn/TipQUEST) |
-| Video pitch | [Two-minute MP4](https://uegn.github.io/TipQUEST/overview.mp4) · [Transcript](script.md) |
+| Video pitch | [Beyond the Raster: What can 300 readings resolve?](https://www.youtube.com/watch?v=dppH1l_6dpo) (YouTube) · [MP4](https://uegn.github.io/TipQUEST/overview.mp4) · [Transcript](script.md) |
 | Documentation / write-up | [Two-page PDF](https://uegn.github.io/TipQUEST/summary.pdf) |
 | Interactive supplement | [Replay a scan](https://uegn.github.io/TipQUEST/) · [Feedback replay](https://uegn.github.io/TipQUEST/?view=feedback) · [10 s comparison](https://uegn.github.io/TipQUEST/?view=decision&seconds=10) · [Site spectra](https://uegn.github.io/TipQUEST/?view=spectra) |
 

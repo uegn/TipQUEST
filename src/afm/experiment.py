@@ -8,11 +8,11 @@ import numpy as np
 
 from .baseline import raster
 from .measure import Reading, session
-from .setup import REAL, ROOT, RUNS, SYNTH, instrument, save_json
+from .setup import CONFIGS, REAL, RUNS, SYNTH, instrument, save_json
 
 
 def protocol():
-    return json.loads((ROOT / "protocol.json").read_text())
+    return json.loads((CONFIGS / "protocol.json").read_text())
 
 
 def jobs(methods, dev=False):

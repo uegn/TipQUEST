@@ -9,9 +9,9 @@ This is the original four-policy experiment and its separate fixed-budget replic
 The [CoPc/Au(111) dataset](https://doi.org/10.5281/zenodo.25105350) contains **two stacks of images of the same molecule on gold**, not a single AFM topograph. At a fixed tip height, each pixel records a signal rather than the height of the surface. Pick one pixel and move through the stack: you get a curve showing how that signal changes as the probe moves away.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../results/dataset_dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="../results/dataset.png">
-  <img src="../results/dataset.png" alt="Two images of cobalt phthalocyanine on gold at the closest recorded height. Rings at the same pixel link the frequency-shift and tunneling-current images to two curves versus height.">
+  <source media="(prefers-color-scheme: dark)" srcset="../results/figures/dataset_dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../results/figures/dataset.png">
+  <img src="../results/figures/dataset.png" alt="Two images of cobalt phthalocyanine on gold at the closest recorded height. Rings at the same pixel link the frequency-shift and tunneling-current images to two curves versus height.">
 </picture>
 
 - **Left · Frequency-modulation atomic force microscopy (FM-AFM).** Color shows the shift in the probe’s resonance frequency, Δf, in hertz. We use this channel to estimate interaction energy.
@@ -20,7 +20,7 @@ The [CoPc/Au(111) dataset](https://doi.org/10.5281/zenodo.25105350) contains **t
 
 The sample is cobalt phthalocyanine (CoPc) on the (111) face of gold. Each channel is a **200 × 200 × 3,001** array ordered as [y, x, z]. The lateral coordinates span 0–19.9 Å in 0.1 Å steps, roughly 2 nm across. Heights run from 0 to 30 Å in 0.01 Å steps; zero denotes the closest plane, not contact. The file also contains instrument settings and noise estimates at 38 heights for each channel.
 
-These are **processed, interpolated experimental data**, not 3,001 independent raw scans. The [video introduction](../submission/overview.mp4) steps through the stored planes from 0 to 3 Å with fixed color scales. A dark pixel does not establish a physical cutoff. During the simulated experiment, the algorithm receives individual readings from TipVoxel, never these complete images.
+These are **processed, interpolated experimental data**, not 3,001 independent raw scans. The [video introduction](https://www.youtube.com/watch?v=dppH1l_6dpo) ([offline MP4](../submission/overview.mp4)) steps through the stored planes from 0 to 3 Å with fixed color scales. A dark pixel does not establish a physical cutoff. During the simulated experiment, the algorithm receives individual readings from TipVoxel, never these complete images.
 
 ## Why a pair of images is not enough
 
@@ -38,7 +38,7 @@ We test two different claims. On CoPc, we compare a sparse scan with an energy m
 
 ## What counts as success?
 
-The [frozen protocol](../protocol.json) uses a 64 × 64 grid, x and y from 0.5 to 19.4 Å in 0.3 Å steps. This leaves a margin for drift. Heights are relative to the closest recorded plane, **not** absolute tip–sample distances. Every pixel and every included height has equal weight. A run must pass all three tests at the same checkpoint:
+The [frozen protocol](../configs/protocol.json) uses a 64 × 64 grid, x and y from 0.5 to 19.4 Å in 0.3 Å steps. This leaves a margin for drift. Heights are relative to the closest recorded plane, **not** absolute tip–sample distances. Every pixel and every included height has equal weight. A run must pass all three tests at the same checkpoint:
 
 1. Total potential RMSE ≤ **50 meV**, pooled over z = 0, 1, 2, 4 and 8 Å.
 2. Lateral-contrast RMSE ≤ **12.5 meV**, pooled over z = 0, 1 and 2 Å. Subtract each map's own mean at each height before differencing.
@@ -60,30 +60,30 @@ We chose these tolerances for this study. They do not define the instrument’s 
 At **equal count** (300), the raster took 45 s and scored 72.62 / 77.09 meV (total / contrast); the other three rows above already use 300. At **equal time** (45 s), uniform scored 53.99 / 58.62, fixed 15.15 / 12.22 and adaptive 15.18 / 12.29 meV, each with 900 readings. Neither physics method passed at 10 s. We did not interpolate crossing times or assign a speedup ratio to a method that never passed.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../results/cost_dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="../results/cost.png">
-  <img src="../results/cost.png" alt="Run means and SD against seconds and reading count, with separate total and contrast limits">
+  <source media="(prefers-color-scheme: dark)" srcset="../results/figures/cost_dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../results/figures/cost.png">
+  <img src="../results/figures/cost.png" alt="Run means and SD against seconds and reading count, with separate total and contrast limits">
 </picture>
 
-The [primary results](../results/metrics.json) and [individual trials](../results/trials.json) cover 88 full trajectories (66,000 measured endpoints): two surfaces × four policies × (one clean, six noisy, two drift and two bandwidth runs). Each method uses a new, unmodified TipVoxel session per run. Common comparisons are at 15/30/45 s and separately at 100/200/300 readings. Fast policies also report every 5 s. Benchmark trajectories continue after the first online stop **only** for offline scoring; the scanner never uses future observations.
+The [primary results](../results/metrics/metrics.json) and [individual trials](../results/metrics/trials.json) cover 88 full trajectories (66,000 measured endpoints): two surfaces × four policies × (one clean, six noisy, two drift and two bandwidth runs). Each method uses a new, unmodified TipVoxel session per run. Common comparisons are at 15/30/45 s and separately at 100/200/300 readings. Fast policies also report every 5 s. Benchmark trajectories continue after the first online stop **only** for offline scoring; the scanner never uses future observations.
 
 Development used noise seeds 17 and 29 on these same surfaces. The protocol was frozen in `9053b57` and the two physics designs in `ae92efd` before scoring the primary seeds 101, 211, 307, 401, 503 and 601. The holdout is **noise**, not a new molecule. Methods share standard-normal streams by reading index within a seed, not identical coordinates.
 
 ### A fresh test at a fixed budget
 
-After seeing the primary result we [specified a replication](../replication.json) at 15 s in `7849d06`, then ran both designs on 24 new paired noise streams (1001–1024; 14,400 further readings). No retuning. Do not pool these with the original six or interpret them as 24 different specimens.
+After seeing the primary result we [specified a replication](../configs/replication.json) at 15 s in `7849d06`, then ran both designs on 24 new paired noise streams (1001–1024; 14,400 further readings). No retuning. Do not pool these with the original six or interpret them as 24 different specimens.
 
 | CoPc, 15 s | Total RMSE (meV) | Contrast RMSE (meV) | Joint passes | Exact 95% CI for pass probability |
 | :--------- | ---------------: | ------------------: | -----------: | --------------------------------: |
 | Fixed      |    18.57 ± 7.21 |     12.404 ± 0.024 |        24/24 |                        85.8–100% |
 | Adaptive   |    18.59 ± 7.18 |     12.433 ± 0.024 |        24/24 |                        85.8–100% |
 
-Adaptive minus fixed contrast RMSE was **+0.029 ± 0.028 meV** across pairs. That small difference and the narrow margin to the target argue against claiming superiority for adaptive design. The intervals above are two-sided Clopper–Pearson intervals for repeated noise draws under this model, **not** pixel uncertainty. [Replication scores and per-seed results](../results/replication.json).
+Adaptive minus fixed contrast RMSE was **+0.029 ± 0.028 meV** across pairs. That small difference and the narrow margin to the target argue against claiming superiority for adaptive design. The intervals above are two-sided Clopper–Pearson intervals for repeated noise draws under this model, **not** pixel uncertainty. [Replication scores and per-seed results](../results/metrics/replication.json).
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../results/fixed_dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="../results/fixed.png">
-  <img src="../results/fixed.png" alt="Dense inversion, estimated total potential, apex residual, corner bulk and nominal uncertainty at three heights for the fixed design">
+  <source media="(prefers-color-scheme: dark)" srcset="../results/figures/fixed_dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../results/figures/fixed.png">
+  <img src="../results/figures/fixed.png" alt="Dense inversion, estimated total potential, apex residual, corner bulk and nominal uncertainty at three heights for the fixed design">
 </picture>
 
 ## How the scan works
@@ -95,7 +95,7 @@ Adaptive minus fixed contrast RMSE was **+0.029 ± 0.028 meV** across pairs. Tha
 - The [measurement layer](../src/afm/measure.py) resets exactly once at (10, 10, 0) Å, discards the free reading, and exposes only commanded positions, metering and noisy end-of-dwell current, drive and phase. No amplitude, true position, clean signal, state diagnostics or free calibration trace reaches a policy. Current is recorded but not used: it is not a direct energy observation, and no benefit from current scouting is claimed.
 - All methods count every move and hold, checked against simulator time and count. No extra per-run scout, calibration or drift check is omitted. Minimum dwell is 10 ms for both operations, an assumed 100 Hz ceiling, not a hardware specification. There is no extra travel, reset, flyback or computation charge in simulated time.
 - For current and drive the wrapper interpolates the file's 38-point standard-deviation profiles by PCHIP at **commanded z**, clamping to endpoint values. Primary noise is one independent Gaussian draw per channel per reading (m = 1); repeats cost readings. Phase noise is an assumed 2 mrad SD, corresponding to 0.016 Hz through the proportional gain, small but not negligible versus 0.035–0.048 Hz drive noise. No amplitude observation or coordinate-seeded noise. The clean case sets m = 0. Other detector correlations are unknown.
-- [Offline step tests](../results/instrument.json) sampled every 10 ms through 250 ms. XY, upward and downward steps first **stayed** within 0.035 Hz of the final equilibrium diagnostic at 110, 120 and 130 ms. Overshoot makes a first entry into the band unreliable. These are three examples, not a worst-case bound. This one-time characterization used 75 readings / 0.75 s, plus 72 timing calls / 4.56 s. It is separate from every scan.
+- [Offline step tests](../results/metrics/instrument.json) sampled every 10 ms through 250 ms. XY, upward and downward steps first **stayed** within 0.035 Hz of the final equilibrium diagnostic at 110, 120 and 130 ms. Overshoot makes a first entry into the band unreliable. These are three examples, not a worst-case bound. This one-time characterization used 75 readings / 0.75 s, plus 72 timing calls / 4.56 s. It is separate from every scan.
 - Wall time matters for reproduction, not scoring. Retaining HDF5 dataset handles for chunk caching, without indexing either signal, reduced representative 30 ms fixed-height calls from 134 to 26 ms wall time and 150 ms calls with Z changes from 801 to 96 ms (six calls per setting). Timing varies by machine. Only offline evaluation accesses dense signal arrays.
 
 ### Four acquisition policies
@@ -132,9 +132,9 @@ Bulk is the average reconstructed energy in the four corners where both |x−9.9
 The adaptive scanner stops after two consecutive packets whose predicted RMS errors satisfy both tolerances and whose predicted contrast error is below the estimated contrast signal, or at the cap. The calculation uses only the current candidate-grid reconstruction. In the six primary noisy CoPc runs, it stopped at **25 s / 500 readings**: mean total 16.48 meV, contrast **12.624 meV**, **0/6 passed**. Fixed at that cost scored 12.197 meV contrast. The adaptive trajectories passed again at 30 s. Accuracy need not improve monotonically, and the online rule is not a certificate.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../results/sampling_dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="../results/sampling.png">
-  <img src="../results/sampling.png" alt="Adaptive sampling sequence at two heights and allocation compared with fixed at the same budget">
+  <source media="(prefers-color-scheme: dark)" srcset="../results/figures/sampling_dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../results/figures/sampling.png">
+  <img src="../results/figures/sampling.png" alt="Adaptive sampling sequence at two heights and allocation compared with fixed at the same budget">
 </picture>
 
 At 25 s in seed 101, adaptation increased the 2.3 Å allocation from 40 to 85 and cut z = 0 from 55 to 35. Across seeds the largest deterioration was at z = 0 (13.64 → 14.70 meV contrast RMSE). This is consistent with overvaluing the plane used for continuation. It does not establish that reallocation alone explains the failure. A development variant prioritizing strong lateral gradients also concentrated sites without a clear improvement.
@@ -142,9 +142,9 @@ At 25 s in seed 101, adaptation increased the 2.3 Å allocation from 40 to 85 an
 **A small frequency shift can matter after integration.** In an offline control, replacing every dense frequency-shift knot at z ≥ 5 Å by its lateral mean changes near-energy contrast by **12.20 meV RMS**. Thus “below single-read noise” does not mean negligible in U. We cannot tell how much of that structure is physical versus processing. Independent high-plane fits were vulnerable to noise in development. A worthwhile next test is a separately validated, spatially correlated far-field error model before trying another stopping rule.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../results/contrast_dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="../results/contrast.png">
-  <img src="../results/contrast.png" alt="Dense and estimated contrast, and signed errors, at zero and four angstroms">
+  <source media="(prefers-color-scheme: dark)" srcset="../results/figures/contrast_dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../results/figures/contrast.png">
+  <img src="../results/figures/contrast.png" alt="Dense and estimated contrast, and signed errors, at zero and four angstroms">
 </picture>
 
 Replaying the **same adaptive observations** at 15 s without transient correction raised total / contrast RMSE from 13.64 / 12.44 to 14.60 / 12.53 meV. Removing only the contrast continuation gave 14.21 / 13.40. These are reconstruction ablations, not new feedback runs. Raw drive actually gave slightly lower total error at 45 s (15.07 vs 15.18 meV). There is no universal correction gain.
@@ -153,9 +153,9 @@ Replaying the **same adaptive observations** at 15 s without transient correctio
 <summary>Adaptive stop: total, apex, bulk and uncertainty maps</summary>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../results/maps_dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="../results/maps.png">
-  <img src="../results/maps.png" alt="Adaptive online stop at 25 s; not the recommended design">
+  <source media="(prefers-color-scheme: dark)" srcset="../results/figures/maps_dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../results/figures/maps.png">
+  <img src="../results/figures/maps.png" alt="Adaptive online stop at 25 s; not the recommended design">
 </picture>
 
 </details>
@@ -175,7 +175,7 @@ CoPc at 15 s, mean **total / near contrast RMSE** in meV. The two stress tests a
 
 ### What if the instrument parameters are wrong?
 
-A separate [one-at-a-time stress test](../run_mismatch.py) changed an internal TipVoxel parameter **without passing that change to the estimator**. Each row uses the same six new noise seeds (4101–4106), fixed design, 15 s and 300 readings. The test was specified in `bb77c45` before these runs. Values are means, not an uncertainty budget for a real instrument.
+A separate [one-at-a-time stress test](../scripts/run_mismatch.py) changed an internal TipVoxel parameter **without passing that change to the estimator**. Each row uses the same six new noise seeds (4101–4106), fixed design, 15 s and 300 readings. The test was specified in `bb77c45` before these runs. Values are means, not an uncertainty budget for a real instrument.
 
 | Actual simulator setting | Total RMSE (meV) | Contrast RMSE (meV) | Map passes |
 |---|---:|---:|---:|
@@ -184,7 +184,7 @@ A separate [one-at-a-time stress test](../run_mismatch.py) changed an internal T
 | Q = 4500 instead of 3000 | 19.95 | 12.407 | 6/6 |
 | PLL integral gain 210 instead of 300 Hz/(rad·s) | 19.80 | 12.422 | 6/6 |
 
-None of these individual changes broke the map test in this small sample. The bandwidth test above did. We did not test combinations, detector correlations or abrupt tip changes. [All trial scores and coverage](../results/mismatch.json).
+None of these individual changes broke the map test in this small sample. The bandwidth test above did. We did not test combinations, detector correlations or abrupt tip changes. [All trial scores and coverage](../results/metrics/mismatch.json).
 
 ### Independent synthetic check
 
@@ -223,13 +223,13 @@ The synthetic adaptive stop passed 6/6 at 30–35 s, yet coverage was low. On Co
 
 ## Reproduce
 
-**To rebuild the local guide from saved observations** after installing the pinned requirements, run the following from the project root. This route does not open the external dataset or simulator. It reuses the archived image planes and energy replay, checks the study summaries against the local results, and fits the closest plane from the original fixed-scan log. The outputs are [TipQUEST.html](../TipQUEST.html), the [illustrated guide](../TipQUEST.pdf) and the new figures in [results](../results/).
+**To rebuild the local guide from saved observations** after installing the pinned requirements, run the following from the project root. This route does not open the external dataset or simulator. It reuses the archived image planes and energy replay, checks the study summaries against the local results, and fits the closest plane from the original fixed-scan log. The outputs are [TipQUEST.html](../TipQUEST.html), the [illustrated guide](../TipQUEST.pdf) and the new figures in [results/figures](../results/figures/).
 
 Use Plotly for new or revised plots, including those in notebooks. Static export through Kaleido requires Chrome or Chromium. If needed, install Chrome with the virtual environment’s `plotly_get_chrome` command.
 
 ```powershell
-& .\.venv\Scripts\python.exe build_explorer.py --from-archive
-& .\.venv\Scripts\python.exe build_guide.py
+& .\.venv\Scripts\python.exe scripts/build_explorer.py --from-archive
+& .\.venv\Scripts\python.exe scripts/build_guide.py
 & .\.venv\Scripts\python.exe -m pytest -q
 ```
 
@@ -259,33 +259,33 @@ Get-FileHash (Join-Path $data "CoPc_Current_FrequencyShift_clean.h5") -Algorithm
 & $py -m pytest -q
 
 # Standalone acquisition, without evaluation or a dense reference:
-& $py scan.py
-& $py scan.py --method adaptive --seconds 45 --heights 0 1 2 4 8
+& $py scripts/scan.py
+& $py scripts/scan.py --method adaptive --seconds 45 --heights 0 1 2 4 8
 
 # Full primary benchmark, replication and supplementary studies:
-& $py run.py all --workers 6
-& $py run_decision.py --workers 5
-& $py run_evidence.py  # offline, after decision logs exist
-& $py run_reuse.py --workers 5  # repeat-scan control, also needs decision logs
-& $py run_balance.py --workers 5
-& $py run_mismatch.py --workers 3
-& $py run_robustness.py --workers 3
+& $py scripts/run.py all --workers 6
+& $py scripts/run_decision.py --workers 5
+& $py scripts/run_evidence.py  # offline, after decision logs exist
+& $py scripts/run_reuse.py --workers 5  # repeat-scan control, also needs decision logs
+& $py scripts/run_balance.py --workers 5
+& $py scripts/run_mismatch.py --workers 3
+& $py scripts/run_robustness.py --workers 3
 
 # Archived presentation media (optional), then the local explorer and guide figures:
-& $py present.py --voice-ready
-& $py build_explorer.py --refresh-observations
-& $py build_guide.py
+& $py scripts/present.py --voice-ready
+& $py scripts/build_explorer.py --refresh-observations
+& $py scripts/build_guide.py
 
 # Optional: reproduce the original narrated film on Windows with Microsoft Zira installed.
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\submission\voice.ps1
-& $py present.py --reuse --video
+& $py scripts/present.py --reuse --video
 ```
 
-[Standalone scanner](../scan.py): default fixed/noisy, seed 101, 15 s. The output pair in `runs/` is a JSON command log and a compressed NumPy archive with axes `x_A`, `y_A`, `z_A` and arrays `total_eV`, `apex_eV`, `bulk_eV`, `sd_eV` in **[z,y,x]** order. The SD is for total energy. Default z = 0 to 29.9 Å at 0.1 Å; the benchmark only validates the declared heights. Filenames use the budget cap, not the actual stop; inspect the last reading for cost.
+[Standalone scanner](../scripts/scan.py): default fixed/noisy, seed 101, 15 s. The output pair in `runs/` is a JSON command log and a compressed NumPy archive with axes `x_A`, `y_A`, `z_A` and arrays `total_eV`, `apex_eV`, `bulk_eV`, `sd_eV` in **[z,y,x]** order. The SD is for total energy. Default z = 0 to 29.9 Å at 0.1 Å; the benchmark only validates the declared heights. Filenames use the budget cap, not the actual stop; inspect the last reading for cost.
 
-[Benchmark runner](../run.py): `prepare` verifies inputs, times steps and builds synthetic and dense references; `acquire` records all primary trajectories; `analyse` scores saved prefixes and redraws the figures; `replicate` runs the separate paired study. `all` runs these in order. Use `--resume` only for unchanged code, inputs and protocol. For development only, use `acquire --dev --methods fixed adaptive` then `analyse --dev` after preparation. Each worker owns its simulator; BLAS runs single-threaded. Budget several hundred MB of scratch space. Machine timings and media metadata can differ between builds.
+[Benchmark runner](../scripts/run.py): `prepare` verifies inputs, times steps and builds synthetic and dense references; `acquire` records all primary trajectories; `analyse` scores saved prefixes and redraws the figures; `replicate` runs the separate paired study. `all` runs these in order. Use `--resume` only for unchanged code, inputs and protocol. For development only, use `acquire --dev --methods fixed adaptive` then `analyse --dev` after preparation. Each worker owns its simulator; BLAS runs single-threaded. Budget several hundred MB of scratch space. Machine timings and media metadata can differ between builds.
 
-The [regional controls](decision.md) use 48 comparison sessions, 60 allocation-sweep sessions and 36 repeat-scan controls (10,800 additional readings). The [reconstruction checks](robustness.md) reuse primary logs plus seven new structured-synthetic scans. [The offline evidence audit](../run_evidence.py) replays the feedback choices, builds three site spectra and rescores masks on both grids without additional readings. [Presentation code](../present.py) uses the saved primary and decision logs to regenerate the animations and supplementary figures; `--reuse` skips Plotly rendering and requires the corresponding images and scratch frames. The [silent recording cut](../submission/voice-ready.mp4) follows the nine cues in the [recording copy](../submission/recording-copy.txt); it does not replace the narrated film. [The explorer exporter](../build_explorer.py) without flags uses the included [metered observations](../viewer/fixed_scan.csv.gz), published results and original CoPc file. It does not need a fresh acquisition. Install [notebook extras](../requirements-notebook.txt) only to run the [Jupyter explorer](../CoPc_Explorer.ipynb).
+The [regional controls](decision.md) use 48 comparison sessions, 60 allocation-sweep sessions and 36 repeat-scan controls (10,800 additional readings). The [reconstruction checks](robustness.md) reuse primary logs plus seven new structured-synthetic scans. [The offline evidence audit](../scripts/run_evidence.py) replays the feedback choices, builds three site spectra and rescores masks on both grids without additional readings. [Presentation code](../scripts/present.py) uses the saved primary and decision logs to regenerate the animations and supplementary figures; `--reuse` skips Plotly rendering and requires the corresponding images and scratch frames. The [silent recording cut](../submission/voice-ready.mp4) follows the nine cues in the [recording copy](../submission/recording-copy.txt); it does not replace the narrated film. [The explorer exporter](../scripts/build_explorer.py) without flags uses the included [metered observations](../viewer/fixed_scan.csv.gz), published results and original CoPc file. It does not need a fresh acquisition. Install [notebook extras](../requirements-notebook.txt) only to run the [Jupyter explorer](../CoPc_Explorer.ipynb).
 
 ## Sources, sharing and open questions
 
